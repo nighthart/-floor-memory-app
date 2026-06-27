@@ -1,0 +1,874 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>施設フロア暗記アプリ</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f7f4;
+      --ink: #1d2522;
+      --muted: #64716b;
+      --panel: #ffffff;
+      --line: #d9e2dc;
+      --soft: #edf4ef;
+      --brand: #0f766e;
+      --brand-dark: #0b5f59;
+      --blue: #1f5f99;
+      --red: #a13a37;
+      --warn: #a35c00;
+      --good: #14733a;
+      --shadow: 0 12px 28px rgba(26, 42, 36, .08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.55;
+    }
+
+    header {
+      background: #12332f;
+      color: #fff;
+      padding: 18px 18px 14px;
+    }
+
+    .wrap {
+      width: min(1320px, calc(100% - 28px));
+      margin: 0 auto;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.35rem, 2.2vw, 2.2rem);
+      letter-spacing: 0;
+    }
+
+    .sub {
+      margin: 4px 0 0;
+      color: #cde2dc;
+      font-size: .95rem;
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: 310px 1fr;
+      gap: 14px;
+      padding: 14px 0 30px;
+    }
+
+    aside,
+    .panel,
+    .card,
+    .photo-box {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    aside {
+      position: sticky;
+      top: 10px;
+      height: calc(100vh - 20px);
+      overflow: auto;
+      padding: 12px;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .metric {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fbfcfa;
+      padding: 10px;
+      min-height: 70px;
+    }
+
+    .metric span {
+      display: block;
+      color: var(--muted);
+      font-size: .75rem;
+      font-weight: 750;
+    }
+
+    .metric strong {
+      display: block;
+      margin-top: 4px;
+      font-size: 1.45rem;
+      line-height: 1.1;
+    }
+
+    .bar {
+      height: 9px;
+      border-radius: 999px;
+      background: #e2ebe5;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .bar i {
+      display: block;
+      height: 100%;
+      width: 0;
+      border-radius: inherit;
+      background: var(--brand);
+    }
+
+    label {
+      display: grid;
+      gap: 5px;
+      margin-bottom: 10px;
+      color: var(--muted);
+      font-size: .78rem;
+      font-weight: 750;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      min-height: 38px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--ink);
+      padding: 8px 10px;
+      font: inherit;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 86px;
+    }
+
+    button {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--ink);
+      cursor: pointer;
+      font: inherit;
+      font-weight: 750;
+      min-height: 38px;
+      padding: 8px 10px;
+    }
+
+    button:hover { border-color: var(--brand); color: var(--brand-dark); }
+    button.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+    button.good { color: var(--good); }
+    button.warn { color: var(--warn); }
+
+    .tabs,
+    .tools {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .tabs { margin: 0 0 12px; }
+
+    .tabs button.active {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #fff;
+    }
+
+    .floor-list {
+      display: grid;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .floor-btn {
+      display: grid;
+      grid-template-columns: 50px 1fr auto;
+      gap: 8px;
+      align-items: center;
+      text-align: left;
+      padding: 8px;
+    }
+
+    .floor-btn.active {
+      border-color: var(--brand);
+      background: #e8f5f1;
+    }
+
+    .floor-btn small {
+      color: var(--muted);
+      font-weight: 800;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #c8d2cc;
+    }
+
+    .dot.done { background: var(--good); }
+    .dot.weak { background: var(--warn); }
+
+    .content {
+      display: grid;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .panel {
+      padding: 14px;
+    }
+
+    .section-head {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    h2, h3 {
+      margin: 0;
+      letter-spacing: 0;
+    }
+
+    h2 { font-size: 1.2rem; }
+    h3 { font-size: 1rem; }
+
+    .hint {
+      color: var(--muted);
+      margin: 4px 0 0;
+      font-size: .92rem;
+    }
+
+    .floor-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 10px;
+    }
+
+    .card {
+      padding: 12px;
+    }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: baseline;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 8px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: .78rem;
+      font-weight: 800;
+      color: var(--muted);
+      background: #fff;
+      white-space: nowrap;
+    }
+
+    .dept {
+      border-top: 1px solid #edf1ed;
+      padding: 8px 0;
+    }
+
+    .dept:first-child { border-top: 0; }
+
+    .dept-name {
+      font-weight: 850;
+      color: var(--brand-dark);
+    }
+
+    .dept-name.red { color: var(--red); }
+    .dept-name.blue { color: var(--blue); }
+
+    .rooms {
+      margin-top: 4px;
+      color: #2a3430;
+      font-size: .94rem;
+    }
+
+    .quiz-card {
+      display: grid;
+      gap: 12px;
+      min-height: 430px;
+      align-content: start;
+    }
+
+    .prompt {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--soft);
+      padding: 18px;
+    }
+
+    .prompt .eyebrow {
+      color: var(--muted);
+      font-weight: 800;
+      font-size: .78rem;
+      margin-bottom: 8px;
+    }
+
+    .prompt strong {
+      display: block;
+      font-size: clamp(1.5rem, 3.6vw, 2.6rem);
+      line-height: 1.18;
+    }
+
+    .answer {
+      display: none;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px;
+      background: #fff;
+    }
+
+    .answer.visible { display: block; }
+
+    .photo-layout {
+      display: grid;
+      grid-template-columns: 230px 1fr;
+      gap: 12px;
+    }
+
+    .photo-list {
+      display: grid;
+      gap: 6px;
+      align-content: start;
+    }
+
+    .photo-box {
+      min-height: 620px;
+      overflow: auto;
+      display: grid;
+      place-items: start center;
+      background: #eef1ee;
+      padding: 10px;
+    }
+
+    .photo-box img {
+      display: block;
+      width: 100%;
+      max-width: none;
+      height: auto;
+    }
+
+    .plan-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 8px;
+    }
+
+    .plan-day {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px;
+      background: #fff;
+    }
+
+    .plan-day.today {
+      border-color: var(--brand);
+      background: #e8f5f1;
+    }
+
+    .hidden { display: none; }
+
+    @media (max-width: 980px) {
+      main { grid-template-columns: 1fr; }
+      aside { position: static; height: auto; }
+      .photo-layout { grid-template-columns: 1fr; }
+      .section-head { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <h1>施設フロア暗記アプリ</h1>
+      <p class="sub">写真にある部局課室を、階と結びつけて1か月以内に覚えるためのブラウザー教材</p>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <main>
+      <aside>
+        <div class="metrics">
+          <div class="metric"><span>対象階</span><strong id="totalFloors">0</strong></div>
+          <div class="metric"><span>覚えた階</span><strong id="doneFloors">0</strong></div>
+          <div class="metric"><span>今日</span><strong id="todayLabel">-</strong></div>
+          <div class="metric"><span>達成率</span><strong id="rateLabel">0%</strong></div>
+        </div>
+        <div class="bar"><i id="progressBar"></i></div>
+
+        <div class="tabs">
+          <button id="tabFloors" class="active" type="button">階別</button>
+          <button id="tabQuiz" type="button">クイズ</button>
+          <!-- 写真なし版のため非表示 -->
+          <button id="tabPlan" type="button">計画</button>
+        </div>
+
+        <label>検索
+          <input id="searchBox" type="search" placeholder="例: 医薬局、13F、会議室">
+        </label>
+
+        <label>クイズ形式
+          <select id="quizMode">
+            <option value="floorToDepts">階から部局を答える</option>
+            <option value="deptToFloor">部局から階を答える</option>
+            <option value="deptToRooms">部局から課室を答える</option>
+          </select>
+        </label>
+
+        <div id="floorList" class="floor-list"></div>
+      </aside>
+
+      <section class="content">
+        <section id="floorsView" class="panel">
+          <div class="section-head">
+            <div>
+              <h2 id="floorTitle">階別一覧</h2>
+              <p class="hint">写真から読み取れる部局・課室名を階ごとに整理しています。</p>
+            </div>
+            <div class="tools">
+              <button id="weakBtn" class="warn" type="button">苦手</button>
+              <button id="doneBtn" class="good" type="button">この階を覚えた</button>
+            </div>
+          </div>
+          <div id="floorCards" class="floor-grid"></div>
+          <label style="margin-top:12px">この階の暗記メモ
+            <textarea id="memoBox" placeholder="覚え方、間違えた部局、警備時の目印など"></textarea>
+          </label>
+        </section>
+
+        <section id="quizView" class="panel hidden">
+          <div class="section-head">
+            <div>
+              <h2>暗記クイズ</h2>
+              <p class="hint">声に出して答えてから「答えを見る」を押すと定着しやすいです。</p>
+            </div>
+            <div class="tools">
+              <button id="nextQuizBtn" type="button">次の問題</button>
+              <button id="showAnswerBtn" class="primary" type="button">答えを見る</button>
+            </div>
+          </div>
+          <div class="quiz-card">
+            <div class="prompt">
+              <div id="quizType" class="eyebrow">-</div>
+              <strong id="quizPrompt">-</strong>
+            </div>
+            <div id="quizAnswer" class="answer"></div>
+            <div class="tools">
+              <button id="quizWeakBtn" class="warn" type="button">苦手にする</button>
+              <button id="quizGoodBtn" class="good" type="button">正解にする</button>
+            </div>
+          </div>
+        </section>
+
+        <section id="photosView" class="panel hidden" style="display:none">
+          <div class="section-head">
+            <div>
+              <h2>写真確認</h2>
+              <p class="hint">元写真を拡大して、読みにくい箇所や所掌説明も確認できます。</p>
+            </div>
+            <div class="tools">
+              <button id="photoZoomOut" type="button">縮小</button>
+              <button id="photoZoomIn" type="button">拡大</button>
+            </div>
+          </div>
+          <div class="photo-layout">
+            <div id="photoList" class="photo-list"></div>
+            <div class="photo-box"><img id="photoImage" alt="資料写真"></div>
+          </div>
+        </section>
+
+        <section id="planView" class="panel hidden">
+          <h2>30日暗記計画</h2>
+          <p class="hint">前半でB1階から26階までを一周し、後半で苦手階と高層階を反復します。</p>
+          <div id="planGrid" class="plan-grid" style="margin-top:12px"></div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const floors = [
+      { floor: "26F", photo: "IMG_0188.jpg", items: [
+        ["自然環境局", "総務課、自然環境計画課、国立公園課、自然環境整備課、野生生物課、《室名》動物愛護管理室、鳥獣保護管理室"],
+        ["水・大気環境局", "モビリティ環境対策課、海洋環境課、《室名》農薬環境管理室、脱炭素モビリティ事業室、海域環境管理室"],
+        ["ほか", "食堂（龍幸）"]
+      ]},
+      { floor: "25F", photo: "IMG_0188.jpg", items: [
+        ["大臣官房", "総務課（危機管理・災害対策室）、サイバーセキュリティ・情報化審議官室"],
+        ["水・大気環境局", "総務課、環境管理課、《室名》環境汚染対策室"],
+        ["総合環境政策統括官", "総合政策課、環境経済課、環境影響評価課、《室名》環境研究技術室、《室名》環境教育推進室、市場メカニズム室"],
+        ["地域脱炭素推進審議官G", "地域脱炭素推進審議官室、地域政策課、地域脱炭素事業推進課、地域脱炭素政策調整担当参事官室"],
+        ["大臣官房", "総務課（広報室）、環境記者会（専門誌）、会見室、環境記者クラブ（一般紙）"],
+        ["会議室等", "環境第5会議室（公園側コア部分）"]
+      ]},
+      { floor: "24F", photo: "IMG_0188.jpg", items: [
+        ["大臣官房", "大臣室、副大臣室、政務官室、事務次官室、審議官室、官房長室、秘書課、総務課、会計課"],
+        ["会議室等", "環境省談話室"]
+      ]},
+      { floor: "23F", photo: "IMG_0188.jpg", items: [
+        ["大臣官房環境保健部", "企画課、化学物質安全課、放射線健康管理担当参事官室、《室名》特殊疾病対策室、保健業務室、環境リスク評価室"],
+        ["環境再生・資源循環局", "廃棄物適正処理推進課、廃棄物規制課、特定廃棄物対策担当参事官室、環境再生施設整備担当、環境再生事業担当、放射性物質汚染廃棄物対策室、局長室、次長室、総務課、循環型社会推進室、リサイクル推進室、浄化槽推進室、中間貯蔵施設除染チーム"],
+        ["会議室等", "環境第4会議室（入札室・国会側コア部分）"]
+      ]},
+      { floor: "22F", photo: "IMG_0188.jpg", items: [
+        ["政策統括官（統計・情報システム管理、労使関係担当）", "世帯統計室、人口動態・保健社会統計室、雇用・賃金福祉統計室、賃金福祉統計室"],
+        ["会議室等", "環境第1会議室"]
+      ]},
+      { floor: "21F", photo: "IMG_0188.jpg", items: [
+        ["政策統括官（統計・情報システム管理、労使関係担当）", "統計・情報総務室、統計企画調整室、審査解析室、国際分類情報管理室（ICD室）、保健統計室、参事官室（サイバーセキュリティ・情報システム管理担当）、情報システム管理室、社会統計室"],
+        ["健康・生活衛生局", "がん・疾病対策課（B型肝炎訴訟対策室）"],
+        ["会議室等", "専用第13会議室、食品監視安全課（輸出先国規制対策室）"]
+      ]},
+      { floor: "20F", photo: "IMG_0188.jpg", items: [
+        ["医政局", "総務課、地域医療計画課、医療経営支援課、看護課、医事課、試験免許室、歯科保健課"],
+        ["政策統括官（総合政策担当）", "政策立案・評価担当参事官室"]
+      ]},
+      { floor: "19F", photo: "IMG_0187.jpg", items: [
+        ["大臣官房", "総務課（公文班、文書係）、人事課（分室、業務改革推進室）"],
+        ["医政局", "総務課（医療経理室）、研究開発政策課"],
+        ["政策統括官", "厚生労働省図書館、普及係"],
+        ["大臣官房", "情報公開閲覧室、環境情報室、環境省図書館、顧問・参与室"],
+        ["会議室等", "共用第8会議室、環境第6会議室、環境第2・3会議室"],
+        ["ほか", "厚生日比谷クラブ（旧厚生 専門誌）、労政記者クラブ（旧労働 専門誌）"]
+      ]},
+      { floor: "18F", photo: "IMG_0187.jpg", items: [
+        ["老健局", "総務課、介護保険計画課、高齢者支援課、認知症施策・地域介護推進課、老人保健課、総務課（介護保険指導室）"],
+        ["医政局", "医薬産業振興・医療情報企画課"],
+        ["会議室等", "専用第22・23・24会議室、全労働省労働組合本部"]
+      ]},
+      { floor: "17F", photo: "IMG_0187.jpg", items: [
+        ["保険局", "総務課、保険課、高齢者医療課、国民健康保険課、医療課、医療介護連携政策課、調査課"],
+        ["会議室等", "専用第21会議室"]
+      ]},
+      { floor: "16F", photo: "IMG_0187.jpg", items: [
+        ["労働基準局", "総務課、監督課、労働条件政策課、労働関係法課、賃金課、補償課、労災管理課"],
+        ["会議室等", "労働基準局 第1会議室"]
+      ]},
+      { floor: "15F", photo: "IMG_0187.jpg", items: [
+        ["人材開発統括官", "参事官室（人材開発総務、人材開発政策、若年者・キャリア形成支援）、参事官室（能力評価、海外人材育成）"],
+        ["安全衛生部", "計画課、安全課、労働衛生課、化学物質対策課"],
+        ["労働基準局", "労働保険徴収課"],
+        ["会議室等", "専用第12会議室、労働基準局 第2会議室"]
+      ]},
+      { floor: "14F", photo: "IMG_0187.jpg", items: [
+        ["職業安定局", "総務課、地域雇用対策課、雇用政策課、高齢・障害者雇用開発審議官、雇用開発企画課、高齢者雇用対策課、障害者雇用対策課、外国人雇用対策課、需給調整事業課、雇用保険課"]
+      ]},
+      { floor: "13F", photo: "IMG_0187.jpg", items: [
+        ["雇用環境・均等局", "総務課、在宅労働課、雇用機会均等課、職業生活両立課、有期・短時間労働課"],
+        ["大臣官房", "情報化担当参事官室（医療DX推進室）"],
+        ["医政局", "医療情報担当参事官室"],
+        ["会議室等", "全労働省労働組合本省支部、医政局第2会議室、厚生労働省電話交換室"]
+      ]},
+      { floor: "12F", photo: "IMG_0187.jpg", items: [
+        ["雇用環境・均等局", "勤労者生活課"],
+        ["職業安定局", "雇用保険課（中央雇用保険監察官室）、雇用開発企画課（就労支援室）"],
+        ["大臣官房", "会計課（監査指導室、会計企画調整室、厚生管理室）、地方課、地方厚生（支）局業務支援特別PT推進室"],
+        ["会議室等", "職業安定局 第1会議室、第2会議室、専用第14会議室、専用第15会議室、共用第9会議室"]
+      ]},
+      { floor: "11F", photo: "IMG_0186.jpg", items: [
+        ["大臣官房", "会計課（予算班、庶務班）、会計課（地方財政班）、会計課（経理室）"],
+        ["政策統括官", "政策統括官室（総合政策担当）、政策立案総括審議官室、政策統括室、労使関係担当参事官室"],
+        ["健康・生活衛生局", "がん・疾病対策課（肝炎対策室6Fを除く）、総務課（指導調査室）、難病対策課（ハンセン病元患者家族補償金支給業務室）"]
+      ]},
+      { floor: "10F", photo: "IMG_0186.jpg", items: [
+        ["大臣官房", "大臣室、副大臣室、政務官室、事務次官室、厚生労働審議官室、官房長室、総括審議官室、総務課、人事課、業務改革推進室（19Fへ）"]
+      ]},
+      { floor: "9F", photo: "IMG_0186.jpg", items: [
+        ["大臣官房", "国際担当総括審議官室、国際課、医務技監室、人事課分室（一部19Fへ）、総務課（広報室）、危機管理・医務技術総括審議官室、厚生科学課"],
+        ["会議室等", "厚生労働省議室、厚生労働記者会（一般紙）、会見室"]
+      ]},
+      { floor: "8F", photo: "IMG_0186.jpg", items: [
+        ["年金局", "総務課、資金運用課、年金課、数理課、国際年金課、企業年金・個人年金課、事業企画課、事業管理課"]
+      ]},
+      { floor: "7F", photo: "IMG_0186.jpg", items: [
+        ["健康・生活衛生局", "総務課、生活衛生課、健康課、がん・疾病対策課（肝炎対策室）、難病対策課、食品監視安全課"],
+        ["感染症対策部", "予防接種課"]
+      ]},
+      { floor: "6F", photo: "IMG_0186.jpg", items: [
+        ["医薬局", "総務課、医薬安全対策課、監視指導・麻薬対策課、総務課分室（医薬情報室）、医薬品審査管理課（化学物質安全対策室）"],
+        ["感染症対策部", "企画・検疫課、感染症対策課"]
+      ]},
+      { floor: "5F", photo: "IMG_0186.jpg", items: [
+        ["医薬局", "医薬品審査管理課、医療機器審査管理課、血液対策課、総務課（国際薬事規制室、医薬品副作用被害対策室）"],
+        ["障害保健福祉部", "企画課、障害福祉課、精神・障害保健課"],
+        ["社会・援護局", "総務課（自殺対策推進室）、援護・業務課（調査資料室）"]
+      ]},
+      { floor: "4F", photo: "IMG_0186.jpg", items: [
+        ["社会・援護局", "総務課（女性支援室を含む）、保護課、地域福祉課、福祉基盤課、援護企画課、事業課、援護・業務課、援護企画課（中国残留邦人等支援室）"]
+      ]},
+      { floor: "3F", photo: "IMG_0186.jpg", items: [
+        ["地球環境局", "地球温暖化対策課、国際連携課、総務課、《室名》脱炭素社会移行推進室、《室名》気候変動科学・適応室、脱炭素ビジネス推進室、フロン対策室、国際脱炭素移行推進・環境インフラ担当参事官室、デコ活応援隊（脱炭素ライフスタイル推進室）"],
+        ["大臣官房", "秘書課（地方環境室）、地球環境審議官室（0306）、会計課厚生管理室（内科診療室、歯科診療室、集団療法室、健康相談室）"],
+        ["会議室等", "共用第6会議室、環境第7・第8会議室（コア部）、地球環境局 第1・第2・第3・第4会議室"]
+      ]},
+      { floor: "2F", photo: "IMG_0186.jpg", items: [
+        ["大臣官房", "総務課（公文書監理・情報公開室、行政相談室、審理室）、会計課（ふくろう保育室）"]
+      ]},
+      { floor: "1F", photo: "IMG_0186.jpg", items: [
+        ["大臣官房", "会計課（管理室）"]
+      ]},
+      { floor: "B1F", photo: "IMG_0186.jpg", items: [
+        ["大臣官房", "会計課（入札室）、専用第26会議室（人事院側奥の突き当り廊下を右、鉄扉を入った左）"]
+      ]}
+    ];
+
+    const photos = [
+      ["IMG_0186.jpg", "B1F-11F フロア表"],
+      ["IMG_0187.jpg", "12F-19F フロア表"],
+      ["IMG_0188.jpg", "20F-26F フロア表"],
+      ["IMG_0189.jpg", "大臣官房 所掌説明"],
+      ["IMG_0191.jpg", "健康・生活衛生局 / 感染症対策部 / 医薬局"],
+      ["IMG_0192.jpg", "労働基準局 / 安全衛生部"],
+      ["IMG_0193.jpg", "職業安定局 / 雇用環境・均等局"],
+      ["IMG_0194.jpg", "社会・援護局 / 障害保健福祉部 / 老健局"],
+      ["IMG_0195.jpg", "保険局 / 年金局"]
+    ];
+
+    const storageKey = "floorMemoryApp:v1";
+    const state = JSON.parse(localStorage.getItem(storageKey) || '{"active":"26F","floors":{},"photo":"IMG_0186.jpg"}');
+    const $ = (id) => document.getElementById(id);
+    let quiz = null;
+    let photoZoom = 1;
+
+    function save() {
+      localStorage.setItem(storageKey, JSON.stringify(state));
+    }
+
+    function floorState(floor) {
+      state.floors[floor] ||= { status: "open", memo: "" };
+      return state.floors[floor];
+    }
+
+    function activeFloor() {
+      return floors.find((f) => f.floor === state.active) || floors[0];
+    }
+
+    function searchable(f) {
+      return `${f.floor} ${f.items.map((i) => i.join(" ")).join(" ")}`.toLowerCase();
+    }
+
+    function renderFloorList() {
+      const q = $("searchBox").value.trim().toLowerCase();
+      $("floorList").innerHTML = "";
+      for (const f of floors) {
+        if (q && !searchable(f).includes(q)) continue;
+        const fs = floorState(f.floor);
+        const btn = document.createElement("button");
+        btn.className = `floor-btn${f.floor === state.active ? " active" : ""}`;
+        btn.type = "button";
+        btn.innerHTML = `<small>${f.floor}</small><span>${f.items.map((x) => x[0]).join(" / ")}</span><i class="dot ${fs.status === "done" ? "done" : fs.status === "weak" ? "weak" : ""}"></i>`;
+        btn.addEventListener("click", () => {
+          state.active = f.floor;
+          save();
+          renderAll();
+        });
+        $("floorList").appendChild(btn);
+      }
+      updateMetrics();
+    }
+
+    function renderFloorCards() {
+      const q = $("searchBox").value.trim().toLowerCase();
+      const selected = activeFloor();
+      const shown = q ? floors.filter((f) => searchable(f).includes(q)) : [selected];
+      $("floorTitle").textContent = q ? "検索結果" : `${selected.floor} の部局課室`;
+      $("floorCards").innerHTML = "";
+      for (const f of shown) {
+        const card = document.createElement("article");
+        card.className = "card";
+        card.innerHTML = `
+          <div class="card-head">
+            <h3>${f.floor}</h3>
+            <span class="badge">${f.items.length}区分</span>
+          </div>
+          ${f.items.map(([name, rooms]) => `
+            <div class="dept">
+              <div class="dept-name ${name.includes("環境") || name.includes("自然") || name.includes("水・大気") ? "blue" : name.includes("大臣") || name.includes("政策") || name.includes("健康") || name.includes("医") || name.includes("年金") || name.includes("社会") ? "red" : ""}">${name}</div>
+              <div class="rooms">${rooms}</div>
+            </div>
+          `).join("")}
+        `;
+        $("floorCards").appendChild(card);
+      }
+      $("memoBox").value = floorState(selected.floor).memo || "";
+    }
+
+    function updateMetrics() {
+      const done = floors.filter((f) => floorState(f.floor).status === "done").length;
+      const rate = Math.round(done / floors.length * 100);
+      $("totalFloors").textContent = floors.length;
+      $("doneFloors").textContent = done;
+      $("rateLabel").textContent = `${rate}%`;
+      $("progressBar").style.width = `${rate}%`;
+      $("todayLabel").textContent = todayFloors().join(" / ");
+    }
+
+    function makePlan() {
+      const plan = [];
+      for (let day = 0; day < 30; day++) {
+        if (day < 13) {
+          plan.push(floors.slice(day * 2, day * 2 + 2).map((f) => f.floor));
+        } else if (day < 20) {
+          plan.push(floors.slice((day - 13) * 4, (day - 13) * 4 + 4).map((f) => f.floor));
+        } else {
+          const weak = floors.filter((f) => floorState(f.floor).status !== "done").map((f) => f.floor);
+          plan.push(weak.slice((day - 20) * 3, (day - 20) * 3 + 3));
+        }
+      }
+      return plan;
+    }
+
+    function todayFloors() {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const start = localStorage.getItem(`${storageKey}:start`) || today.toISOString();
+      localStorage.setItem(`${storageKey}:start`, start);
+      const first = new Date(start);
+      first.setHours(0, 0, 0, 0);
+      const day = Math.max(0, Math.min(29, Math.floor((today - first) / 86400000)));
+      return makePlan()[day].length ? makePlan()[day] : [state.active];
+    }
+
+    function renderPlan() {
+      const todaySet = new Set(todayFloors());
+      $("planGrid").innerHTML = "";
+      makePlan().forEach((floorsForDay, idx) => {
+        const div = document.createElement("div");
+        div.className = `plan-day ${floorsForDay.some((f) => todaySet.has(f)) ? "today" : ""}`;
+        div.innerHTML = `<strong>${idx + 1}日目</strong><p class="hint">${floorsForDay.join(" / ") || "苦手階の復習"}</p>`;
+        $("planGrid").appendChild(div);
+      });
+    }
+
+    function quizPool() {
+      const mode = $("quizMode").value;
+      if (mode === "floorToDepts") {
+        return floors.map((f) => ({
+          type: "この階にある部局を答える",
+          prompt: f.floor,
+          answer: f.items.map(([name, rooms]) => `<p><strong>${name}</strong><br>${rooms}</p>`).join(""),
+          floor: f.floor
+        }));
+      }
+      if (mode === "deptToFloor") {
+        return floors.flatMap((f) => f.items.map(([name, rooms]) => ({
+          type: "この部局・区分は何階か答える",
+          prompt: name,
+          answer: `<p><strong>${f.floor}</strong></p><p>${rooms}</p>`,
+          floor: f.floor
+        })));
+      }
+      return floors.flatMap((f) => f.items.map(([name, rooms]) => ({
+        type: "この部局・区分にある課室名を答える",
+        prompt: `${f.floor} / ${name}`,
+        answer: `<p>${rooms}</p>`,
+        floor: f.floor
+      })));
+    }
+
+    function nextQuiz() {
+      const pool = quizPool();
+      quiz = pool[Math.floor(Math.random() * pool.length)];
+      $("quizType").textContent = quiz.type;
+      $("quizPrompt").textContent = quiz.prompt;
+      $("quizAnswer").innerHTML = quiz.answer;
+      $("quizAnswer").classList.remove("visible");
+    }
+
+    function renderPhotos() {
+      $("photoList").innerHTML = "";
+      for (const [file, label] of photos) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = file === state.photo ? "primary" : "";
+        btn.textContent = label;
+        btn.addEventListener("click", () => {
+          state.photo = file;
+          save();
+          renderPhotos();
+        });
+        $("photoList").appendChild(btn);
+      }
+      $("photoImage").src = `assets/${state.photo || photos[0][0]}`;
+      $("photoImage").style.width = `${Math.round(photoZoom * 100)}%`;
+    }
+
+    function show(view) {
+      for (const id of ["floorsView", "quizView", "photosView", "planView"]) $(id).classList.add("hidden");
+      for (const id of ["tabFloors", "tabQuiz", "tabPhotos", "tabPlan"]) $(id).classList.remove("active");
+      $(`${view}View`).classList.remove("hidden");
+      $(`tab${view[0].toUpperCase()}${view.slice(1)}`).classList.add("active");
+      if (view === "quiz" && !quiz) nextQuiz();
+      if (view === "photos") renderPhotos();
+      if (view === "plan") renderPlan();
+    }
+
+    function renderAll() {
+      renderFloorList();
+      renderFloorCards();
+    }
+
+    $("searchBox").addEventListener("input", renderAll);
+    $("memoBox").addEventListener("input", (event) => {
+      floorState(state.active).memo = event.target.value;
+      save();
+    });
+    $("doneBtn").addEventListener("click", () => {
+      floorState(state.active).status = "done";
+      save();
+      renderAll();
+    });
+    $("weakBtn").addEventListener("click", () => {
+      floorState(state.active).status = "weak";
+      save();
+      renderAll();
+    });
+    $("showAnswerBtn").addEventListener("click", () => $("quizAnswer").classList.toggle("visible"));
+    $("nextQuizBtn").addEventListener("click", nextQuiz);
+    $("quizMode").addEventListener("input", nextQuiz);
+    $("quizWeakBtn").addEventListener("click", () => {
+      if (quiz) floorState(quiz.floor).status = "weak";
+      save();
+      renderAll();
+      nextQuiz();
+    });
+    $("quizGoodBtn").addEventListener("click", () => {
+      if (quiz) floorState(quiz.floor).status = "done";
+      save();
+      renderAll();
+      nextQuiz();
+    });
+    $("photoZoomOut").addEventListener("click", () => { photoZoom = Math.max(.7, photoZoom - .15); renderPhotos(); });
+    $("photoZoomIn").addEventListener("click", () => { photoZoom = Math.min(2.5, photoZoom + .15); renderPhotos(); });
+    $("tabFloors").addEventListener("click", () => show("floors"));
+    $("tabQuiz").addEventListener("click", () => show("quiz"));
+    // 写真なし版: 写真タブは非表示
+    $("tabPlan").addEventListener("click", () => show("plan"));
+
+    renderAll();
+  </script>
+</body>
+</html>
